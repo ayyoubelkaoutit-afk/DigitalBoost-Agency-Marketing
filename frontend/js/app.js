@@ -58,13 +58,13 @@
 
   function badgeClass(label) {
     const txt = String(label || "").toLowerCase();
-    if (["acceptée", "convertie", "en cours", "terminée", "excellente", "bonne"].includes(txt)) {
+    if (["acceptée", "en cours", "terminée", "excellente", "bonne"].includes(txt)) {
       return "ui-badge ui-badge--positive";
     }
-    if (["en attente", "plannifie", "à faire", "in progress", "en revue", "en pause", "moyenne"].includes(txt)) {
+    if (["en attente", "plannifié", "à faire", "moyenne"].includes(txt)) {
       return "ui-badge ui-badge--warning";
     }
-    if (["refusée", "annulée", "bloquée", "faible"].includes(txt)) {
+    if (["refusée", "annulée", "faible"].includes(txt)) {
       return "ui-badge ui-badge--negative";
     }
     return "ui-badge";
@@ -699,7 +699,7 @@
       const fin = new Date();
       fin.setDate(fin.getDate() + 30);
       document.getElementById("campagneFin").value = fin.toISOString().slice(0, 10);
-      document.getElementById("campagneStatut").value = "Plannifie";
+      document.getElementById("campagneStatut").value = "Plannifié";
       document.getElementById("campagneDemandeWrap").style.display = "";
       document.getElementById("campagneModalTitle").textContent = "Nouvelle campagne";
       openModal("campagneModal");
@@ -997,7 +997,7 @@
       document.getElementById("tacheId").value = "";
       document.getElementById("tacheCampagne").disabled = false;
       document.getElementById("tacheLimite").value = todayIso();
-      document.getElementById("tacheStatut").value = "In progress";
+      document.getElementById("tacheStatut").value = "En cours";
       document.getElementById("tacheModalTitle").textContent = "Nouvelle tâche";
       openModal("tacheModal");
     });

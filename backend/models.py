@@ -7,13 +7,10 @@ from typing import Optional
 import unicodedata
 
 
-# Listes des valeurs autorisées pour remplacer Enum (validation explicite)
+# Listes des valeurs autorisées
 TYPES_CLIENT_VALIDES = (
     "Particulier",
-    "Startup",
-    "PME",
     "Entreprise",
-    "Association",
 )
 
 STATUTS_DEMANDE_VALIDES = (
@@ -21,23 +18,19 @@ STATUTS_DEMANDE_VALIDES = (
     "En cours",
     "Acceptée",
     "Refusée",
-    "Convertie",
 )
 
 STATUTS_CAMPAGNE_VALIDES = (
-    "Plannifie",
+    "Plannifié",
     "En cours",
-    "En pause",
     "Terminée",
     "Annulée",
 )
 
 STATUTS_TACHE_VALIDES = (
     "À faire",
-    "In progress",
-    "En revue",
+    "En cours",
     "Terminée",
-    "Bloquée",
 )
 
 
@@ -168,17 +161,22 @@ def _parser_modifications(information: str | dict) -> dict[str, str]:
 
 
 @dataclass
-class Personne:
-    """Classe parente (héritage simple) partageant identité et mise à jour de base."""
+class Client:
+    """Client de l'agence pouvant formuler des demandes de campagne."""
 
     _id: int
     _nom: str
     _email: str
+    _telephone: str
+    _type: str
+    __demandes: list["Demande"] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self._id = _valider_id(self._id)
         self.nom = self._nom
         self.email = self._email
+        self.telephone = self._telephone
+        self.type = self._type
 
     @property
     def id(self) -> int:
@@ -200,31 +198,6 @@ class Personne:
     @email.setter
     def email(self, valeur: str) -> None:
         self._email = _valider_email(valeur)
-
-    def modifierInformation(self, information: str | dict) -> None:
-        """Met à jour les champs communs (nom, email) à partir d'une chaîne ou d'un dict."""
-        champs = _parser_modifications(information)
-        for cle, valeur in champs.items():
-            if cle == "nom":
-                self.nom = valeur
-            elif cle == "email":
-                self.email = valeur
-            else:
-                raise ValueError(f"Champ inconnu pour {self.__class__.__name__} : '{cle}'.")
-
-
-@dataclass
-class Client(Personne):
-    """Client de l'agence pouvant formuler des demandes de campagne."""
-
-    _telephone: str
-    _type: str
-    __demandes: list["Demande"] = field(default_factory=list, init=False, repr=False)
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        self.telephone = self._telephone
-        self.type = self._type
 
     @property
     def telephone(self) -> str:
@@ -273,20 +246,19 @@ class Client(Personne):
         )
 
     def modifierInformation(self, information: str | dict) -> None:
-        """Redéfinition : met à jour nom, email, telephone ou type du client."""
+        """Met à jour nom, email, telephone ou type du client."""
         champs = _parser_modifications(information)
-        champs_parent = {}
         for cle, valeur in champs.items():
-            if cle in ("nom", "email"):
-                champs_parent[cle] = valeur
+            if cle == "nom":
+                self.nom = valeur
+            elif cle == "email":
+                self.email = valeur
             elif cle == "telephone":
                 self.telephone = valeur
             elif cle == "type":
                 self.type = valeur
             else:
                 raise ValueError(f"Champ inconnu pour Client : '{cle}'.")
-        if champs_parent:
-            super().modifierInformation(champs_parent)
 
     def to_dict(self) -> dict:
         """Adapte le client en dictionnaire sérialisable en JSON."""
@@ -301,15 +273,41 @@ class Client(Personne):
 
 
 @dataclass
-class Employe(Personne):
+class Employe:
     """Employé de l'agence auquel des tâches peuvent être assignées."""
 
+    _id: int
+    _nom: str
+    _email: str
     _role: str
     __taches: list["Tache"] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        self._id = _valider_id(self._id)
+        self.nom = self._nom
+        self.email = self._email
         self.role = self._role
+
+    @property
+    def id(self) -> int:
+        """Identifiant en lecture seule."""
+        return self._id
+
+    @property
+    def nom(self) -> str:
+        return self._nom
+
+    @nom.setter
+    def nom(self, valeur: str) -> None:
+        self._nom = _valider_chaine(valeur, "nom", longueur_min=2)
+
+    @property
+    def email(self) -> str:
+        return self._email
+
+    @email.setter
+    def email(self, valeur: str) -> None:
+        self._email = _valider_email(valeur)
 
     @property
     def role(self) -> str:
@@ -320,18 +318,17 @@ class Employe(Personne):
         self._role = _valider_chaine(valeur, "role", longueur_min=2)
 
     def modifierInformation(self, information: str | dict) -> None:
-        """Redéfinition : met à jour nom, email ou role de l'employé."""
+        """Met à jour nom, email ou role de l'employé."""
         champs = _parser_modifications(information)
-        champs_parent = {}
         for cle, valeur in champs.items():
-            if cle in ("nom", "email"):
-                champs_parent[cle] = valeur
+            if cle == "nom":
+                self.nom = valeur
+            elif cle == "email":
+                self.email = valeur
             elif cle == "role":
                 self.role = valeur
             else:
                 raise ValueError(f"Champ inconnu pour Employe : '{cle}'.")
-        if champs_parent:
-            super().modifierInformation(champs_parent)
 
     def _enregistrer_tache(self, tache: "Tache") -> None:
         """Ajoute une tâche à la liste privée si elle n'y figure pas déjà."""
@@ -424,7 +421,7 @@ class Demande:
         if not isinstance(campagne, Campagne):
             raise TypeError("campagne doit être une instance de Campagne.")
         self.__campagne = campagne
-        self.statut = "Convertie"
+        self.statut = "Acceptée"
 
     def to_dict(self) -> dict:
         """Adapte la demande en dictionnaire sérialisable en JSON."""
@@ -602,7 +599,7 @@ class Tache:
     _titre: str
     _description: str
     _dateLimite: date
-    _statut: str = "In progress"
+    _statut: str = "En cours"
     _employe: Optional[Employe] = None
 
     def __post_init__(self) -> None:
@@ -692,7 +689,7 @@ class Campagne:
     _budget: Decimal
     _dateDebut: date
     _dateFin: date
-    _statut: str = "Plannifie"
+    _statut: str = "Plannifié"
     _demande_id: Optional[int] = None
     __taches: list[Tache] = field(default_factory=list, init=False, repr=False)
     __rapports: list[RapportPerformance] = field(default_factory=list, init=False, repr=False)
@@ -766,7 +763,7 @@ class Campagne:
 
     @statut.setter
     def statut(self, valeur: str) -> None:
-        alias = {"planifie": "Plannifie", "planifiee": "Plannifie", "plannifiee": "Plannifie"}
+        alias = {"planifie": "Plannifié", "planifiee": "Plannifié", "plannifiee": "Plannifié"}
         self._statut = _valider_choix(valeur, STATUTS_CAMPAGNE_VALIDES, "statut", alias=alias)
 
     @property

@@ -59,7 +59,7 @@ def init_db(db_path: Optional[str | Path] = None, seed: bool = True) -> None:
                 budget TEXT NOT NULL,
                 date_debut TEXT NOT NULL,
                 date_fin TEXT NOT NULL,
-                statut TEXT NOT NULL DEFAULT 'Plannifie',
+                statut TEXT NOT NULL DEFAULT 'Plannifié',
                 demande_id INTEGER UNIQUE,
                 FOREIGN KEY (demande_id) REFERENCES demandes(id) ON DELETE SET NULL
             );
@@ -76,7 +76,7 @@ def init_db(db_path: Optional[str | Path] = None, seed: bool = True) -> None:
                 titre TEXT NOT NULL,
                 description TEXT NOT NULL,
                 date_limite TEXT NOT NULL,
-                statut TEXT NOT NULL DEFAULT 'In progress',
+                statut TEXT NOT NULL DEFAULT 'En cours',
                 campagne_id INTEGER NOT NULL,
                 employe_id INTEGER,
                 FOREIGN KEY (campagne_id) REFERENCES campagnes(id) ON DELETE CASCADE,
@@ -107,10 +107,10 @@ def _seed_si_vide(conn: sqlite3.Connection) -> None:
         return
 
     clients_init = [
-        ("Atlas Bio", "contact@atlasbio.ma", "0522489120", "PME"),
-        ("NovaTech Solutions", "marketing@novatech.ma", "0537610455", "Startup"),
+        ("Atlas Bio", "contact@atlasbio.ma", "0522489120", "Entreprise"),
+        ("NovaTech Solutions", "marketing@novatech.ma", "0537610455", "Entreprise"),
         ("Maison Kenza", "studio@maisonkenza.com", "0661239874", "Entreprise"),
-        ("Fondation Espoir", "com@fondationespoir.org", "0524317780", "Association"),
+        ("Fondation Espoir", "com@fondationespoir.org", "0524317780", "Particulier"),
     ]
     conn.executemany(
         "INSERT INTO clients (nom, email, telephone, type) VALUES (?, ?, ?, ?)",
@@ -128,8 +128,8 @@ def _seed_si_vide(conn: sqlite3.Connection) -> None:
     )
 
     demandes_init = [
-        ("Lancement gamme cosmétique bio sur Instagram & TikTok", "2026-11-10", "Convertie", 1),
-        ("Campagne Google Search B2B pour logiciel ERP", "2026-11-24", "Convertie", 2),
+        ("Lancement gamme cosmétique bio sur Instagram & TikTok", "2026-11-10", "Acceptée", 1),
+        ("Campagne Google Search B2B pour logiciel ERP", "2026-11-24", "Acceptée", 2),
         ("Refonte tunnel d'acquisition e-commerce hiver", "2026-12-08", "Acceptée", 3),
         ("Collecte de dons fin d'année sur Meta Ads", "2026-12-16", "En attente", 4),
     ]
@@ -141,7 +141,7 @@ def _seed_si_vide(conn: sqlite3.Connection) -> None:
     campagnes_init = [
         ("Atlas Bio — Social Ads Hiver", "Générer 350 commandes e-commerce", "18000.00", "2026-11-15", "2027-01-15", "En cours", 1),
         ("NovaTech — Search B2B Maroc", "Obtenir 120 démos qualifiées", "24000.00", "2026-12-01", "2027-02-01", "En cours", 2),
-        ("Maison Kenza — Pré-lancement", "Notoriété collection capsule", "12500.00", "2027-01-05", "2027-02-20", "Plannifie", None),
+        ("Maison Kenza — Pré-lancement", "Notoriété collection capsule", "12500.00", "2027-01-05", "2027-02-20", "Plannifié", None),
     ]
     conn.executemany(
         """
@@ -153,8 +153,8 @@ def _seed_si_vide(conn: sqlite3.Connection) -> None:
 
     taches_init = [
         ("Paramétrage Pixel & CAPI", "Configurer le suivi des conversions Meta", "2026-12-22", "Terminée", 1, 3),
-        ("Production 6 Reels UGC", "Monter et sous-titrer les vidéos courtes", "2026-12-26", "In progress", 1, 2),
-        ("Optimisation mots-clés Search", "Affiner les requêtes B2B à forte intention", "2026-12-24", "In progress", 2, 1),
+        ("Production 6 Reels UGC", "Monter et sous-titrer les vidéos courtes", "2026-12-26", "En cours", 1, 2),
+        ("Optimisation mots-clés Search", "Affiner les requêtes B2B à forte intention", "2026-12-24", "En cours", 2, 1),
         ("Audit page de destination", "Vérifier la vitesse mobile et le formulaire", "2026-12-30", "À faire", 2, 2),
         ("Plan média pré-lancement", "Définir audiences Lookalike et budget", "2027-01-03", "À faire", 3, 1),
     ]

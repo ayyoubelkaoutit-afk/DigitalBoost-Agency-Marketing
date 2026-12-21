@@ -355,7 +355,7 @@ def convertir_demande_en_campagne(demande_id: int):
                 _budget=_parser_decimal(data.get("budget"), "budget"),
                 _dateDebut=_parser_date(data.get("dateDebut"), "dateDebut"),
                 _dateFin=_parser_date(data.get("dateFin"), "dateFin"),
-                _statut=data.get("statut", "Plannifie") or "Plannifie",
+                _statut=data.get("statut", "Plannifié") or "Plannifié",
                 _demande_id=demande.id,
             )
             demande.associer_campagne(campagne_valide)
@@ -427,7 +427,7 @@ def creer_campagne():
             _budget=_parser_decimal(data.get("budget"), "budget"),
             _dateDebut=_parser_date(data.get("dateDebut"), "dateDebut"),
             _dateFin=_parser_date(data.get("dateFin"), "dateFin"),
-            _statut=data.get("statut", "Plannifie") or "Plannifie",
+            _statut=data.get("statut", "Plannifié") or "Plannifié",
             _demande_id=demande_id,
         )
         with get_connection(_db_path()) as conn:
@@ -455,7 +455,7 @@ def creer_campagne():
                 ),
             )
             if demande_id is not None:
-                conn.execute("UPDATE demandes SET statut = 'Convertie' WHERE id = ?", (demande_id,))
+                conn.execute("UPDATE demandes SET statut = 'Acceptée' WHERE id = ?", (demande_id,))
             row = conn.execute("SELECT * FROM campagnes WHERE id = ?", (cur.lastrowid,)).fetchone()
             return jsonify(charger_campagne(conn, row).to_dict()), 201
     except (ValueError, TypeError) as err:
@@ -662,7 +662,7 @@ def creer_tache(campagne_id: int | None = None):
                 _titre=data.get("titre", ""),
                 _description=data.get("description", ""),
                 _dateLimite=_parser_date(data.get("dateLimite"), "dateLimite"),
-                _statut=data.get("statut", "In progress") or "In progress",
+                _statut=data.get("statut", "En cours") or "En cours",
                 _employe=emp,
             )
             campagne.ajouterTache(tache)
