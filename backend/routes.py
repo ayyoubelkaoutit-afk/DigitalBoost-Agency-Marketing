@@ -191,11 +191,11 @@ def creer_client():
         data = _lire_json()
         # L'objet Client valide toutes les règles avant l'écriture en base
         client_valide = Client(
-            _id=1,
-            _nom=data.get("nom", ""),
-            _email=data.get("email", ""),
-            _telephone=data.get("telephone", ""),
-            _type=data.get("type", ""),
+            1,
+            data.get("nom", ""),
+            data.get("email", ""),
+            data.get("telephone", ""),
+            data.get("type", ""),
         )
         with get_connection(_db_path()) as conn:
             cur = conn.execute(
@@ -349,14 +349,14 @@ def convertir_demande_en_campagne(demande_id: int):
             demande = row_to_demande(row_dem, row_to_client(row_client) if row_client else None)
 
             campagne_valide = Campagne(
-                _id=1,
-                _nom=data.get("nom", ""),
-                _objectif=data.get("objectif", demande.description),
-                _budget=_parser_decimal(data.get("budget"), "budget"),
-                _dateDebut=_parser_date(data.get("dateDebut"), "dateDebut"),
-                _dateFin=_parser_date(data.get("dateFin"), "dateFin"),
-                _statut=data.get("statut", "Plannifié") or "Plannifié",
-                _demande_id=demande.id,
+                1,
+                data.get("nom", ""),
+                data.get("objectif", demande.description),
+                _parser_decimal(data.get("budget"), "budget"),
+                _parser_date(data.get("dateDebut"), "dateDebut"),
+                _parser_date(data.get("dateFin"), "dateFin"),
+                data.get("statut", "Plannifié") or "Plannifié",
+                demande.id,
             )
             demande.associer_campagne(campagne_valide)
 
@@ -421,14 +421,14 @@ def creer_campagne():
             else None
         )
         campagne_valide = Campagne(
-            _id=1,
-            _nom=data.get("nom", ""),
-            _objectif=data.get("objectif", ""),
-            _budget=_parser_decimal(data.get("budget"), "budget"),
-            _dateDebut=_parser_date(data.get("dateDebut"), "dateDebut"),
-            _dateFin=_parser_date(data.get("dateFin"), "dateFin"),
-            _statut=data.get("statut", "Plannifié") or "Plannifié",
-            _demande_id=demande_id,
+            1,
+            data.get("nom", ""),
+            data.get("objectif", ""),
+            _parser_decimal(data.get("budget"), "budget"),
+            _parser_date(data.get("dateDebut"), "dateDebut"),
+            _parser_date(data.get("dateFin"), "dateFin"),
+            data.get("statut", "Plannifié") or "Plannifié",
+            demande_id,
         )
         with get_connection(_db_path()) as conn:
             if demande_id is not None:
@@ -561,10 +561,10 @@ def creer_employe():
     try:
         data = _lire_json()
         emp_valide = Employe(
-            _id=1,
-            _nom=data.get("nom", ""),
-            _email=data.get("email", ""),
-            _role=data.get("role", ""),
+            1,
+            data.get("nom", ""),
+            data.get("email", ""),
+            data.get("role", ""),
         )
         with get_connection(_db_path()) as conn:
             cur = conn.execute(
@@ -658,12 +658,12 @@ def creer_tache(campagne_id: int | None = None):
 
             prochain_tmp = max((t.id for t in campagne.taches), default=0) + 1
             tache = Tache(
-                _id=prochain_tmp,
-                _titre=data.get("titre", ""),
-                _description=data.get("description", ""),
-                _dateLimite=_parser_date(data.get("dateLimite"), "dateLimite"),
-                _statut=data.get("statut", "À faire") or "À faire",
-                _employe=emp,
+                prochain_tmp,
+                data.get("titre", ""),
+                data.get("description", ""),
+                _parser_date(data.get("dateLimite"), "dateLimite"),
+                data.get("statut", "À faire") or "À faire",
+                emp,
             )
             campagne.ajouterTache(tache)
 

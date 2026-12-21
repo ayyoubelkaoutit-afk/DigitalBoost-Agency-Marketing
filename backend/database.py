@@ -185,52 +185,52 @@ def _seed_si_vide(conn: sqlite3.Connection) -> None:
 
 def row_to_client(row: sqlite3.Row) -> Client:
     return Client(
-        _id=row["id"],
-        _nom=row["nom"],
-        _email=row["email"],
-        _telephone=row["telephone"],
-        _type=row["type"],
+        row["id"],
+        row["nom"],
+        row["email"],
+        row["telephone"],
+        row["type"],
     )
 
 
 def row_to_employe(row: sqlite3.Row) -> Employe:
     return Employe(
-        _id=row["id"],
-        _nom=row["nom"],
-        _email=row["email"],
-        _role=row["role"],
+        row["id"],
+        row["nom"],
+        row["email"],
+        row["role"],
     )
 
 
 def row_to_demande(row: sqlite3.Row, client: Optional[Client] = None) -> Demande:
     return Demande(
-        _id=row["id"],
-        _description=row["description"],
-        _dateDemande=date.fromisoformat(row["date_demande"]),
-        _statut=row["statut"],
-        _client=client,
+        row["id"],
+        row["description"],
+        date.fromisoformat(row["date_demande"]),
+        row["statut"],
+        client,
     )
 
 
 def row_to_tache(row: sqlite3.Row, employe: Optional[Employe] = None) -> Tache:
     return Tache(
-        _id=row["id"],
-        _titre=row["titre"],
-        _description=row["description"],
-        _dateLimite=date.fromisoformat(row["date_limite"]),
-        _statut=row["statut"],
-        _employe=employe,
+        row["id"],
+        row["titre"],
+        row["description"],
+        date.fromisoformat(row["date_limite"]),
+        row["statut"],
+        employe,
     )
 
 
 def row_to_rapport(row: sqlite3.Row) -> RapportPerformance:
     return RapportPerformance(
-        _id=row["id"],
-        _dateRapport=date.fromisoformat(row["date_rapport"]),
-        _impressions=row["impressions"],
-        _clics=row["clics"],
-        _conversions=row["conversions"],
-        _depenses=Decimal(row["depenses"]),
+        row["id"],
+        date.fromisoformat(row["date_rapport"]),
+        row["impressions"],
+        row["clics"],
+        row["conversions"],
+        Decimal(row["depenses"]),
     )
 
 
@@ -249,14 +249,14 @@ def charger_employes_dict(conn: sqlite3.Connection) -> dict[int, Employe]:
 def charger_campagne(conn: sqlite3.Connection, row_camp: sqlite3.Row, employes: Optional[dict[int, Employe]] = None) -> Campagne:
     """Hydrate une campagne complète avec ses tâches et rapports de performance."""
     campagne = Campagne(
-        _id=row_camp["id"],
-        _nom=row_camp["nom"],
-        _objectif=row_camp["objectif"],
-        _budget=Decimal(row_camp["budget"]),
-        _dateDebut=date.fromisoformat(row_camp["date_debut"]),
-        _dateFin=date.fromisoformat(row_camp["date_fin"]),
-        _statut=row_camp["statut"],
-        _demande_id=row_camp["demande_id"],
+        row_camp["id"],
+        row_camp["nom"],
+        row_camp["objectif"],
+        Decimal(row_camp["budget"]),
+        date.fromisoformat(row_camp["date_debut"]),
+        date.fromisoformat(row_camp["date_fin"]),
+        row_camp["statut"],
+        row_camp["demande_id"],
     )
     if employes is None:
         employes = charger_employes_dict(conn)

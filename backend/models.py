@@ -164,56 +164,56 @@ def _parser_modifications(information: str | dict) -> dict[str, str]:
 class Client:
     """Client de l'agence pouvant formuler des demandes de campagne."""
 
-    _id: int
-    _nom: str
-    _email: str
-    _telephone: str
-    _type: str
+    __id: int
+    __nom: str
+    __email: str
+    __telephone: str
+    __type: str
     __demandes: list["Demande"] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self._id = _valider_id(self._id)
-        self.nom = self._nom
-        self.email = self._email
-        self.telephone = self._telephone
-        self.type = self._type
+        self.__id = _valider_id(self.__id)
+        self.nom = self.__nom
+        self.email = self.__email
+        self.telephone = self.__telephone
+        self.type = self.__type
 
     @property
     def id(self) -> int:
         """Identifiant en lecture seule."""
-        return self._id
+        return self.__id
 
     @property
     def nom(self) -> str:
-        return self._nom
+        return self.__nom
 
     @nom.setter
     def nom(self, valeur: str) -> None:
-        self._nom = _valider_chaine(valeur, "nom", longueur_min=2)
+        self.__nom = _valider_chaine(valeur, "nom", longueur_min=2)
 
     @property
     def email(self) -> str:
-        return self._email
+        return self.__email
 
     @email.setter
     def email(self, valeur: str) -> None:
-        self._email = _valider_email(valeur)
+        self.__email = _valider_email(valeur)
 
     @property
     def telephone(self) -> str:
-        return self._telephone
+        return self.__telephone
 
     @telephone.setter
     def telephone(self, valeur: str) -> None:
-        self._telephone = _valider_telephone(valeur)
+        self.__telephone = _valider_telephone(valeur)
 
     @property
     def type(self) -> str:
-        return self._type
+        return self.__type
 
     @type.setter
     def type(self, valeur: str) -> None:
-        self._type = _valider_choix(valeur, TYPES_CLIENT_VALIDES, "type")
+        self.__type = _valider_choix(valeur, TYPES_CLIENT_VALIDES, "type")
 
     @property
     def demandes(self) -> list["Demande"]:
@@ -238,11 +238,11 @@ class Client:
             else _valider_id(demande_id, "demande_id")
         )
         return Demande(
-            _id=prochain_id,
-            _description=description,
-            _dateDemande=dateDemande,
-            _statut="En attente",
-            _client=self,
+            prochain_id,
+            description,
+            dateDemande,
+            "En attente",
+            self,
         )
 
     def modifierInformation(self, information: str | dict) -> None:
@@ -276,46 +276,46 @@ class Client:
 class Employe:
     """Employé de l'agence auquel des tâches peuvent être assignées."""
 
-    _id: int
-    _nom: str
-    _email: str
-    _role: str
+    __id: int
+    __nom: str
+    __email: str
+    __role: str
     __taches: list["Tache"] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self._id = _valider_id(self._id)
-        self.nom = self._nom
-        self.email = self._email
-        self.role = self._role
+        self.__id = _valider_id(self.__id)
+        self.nom = self.__nom
+        self.email = self.__email
+        self.role = self.__role
 
     @property
     def id(self) -> int:
         """Identifiant en lecture seule."""
-        return self._id
+        return self.__id
 
     @property
     def nom(self) -> str:
-        return self._nom
+        return self.__nom
 
     @nom.setter
     def nom(self, valeur: str) -> None:
-        self._nom = _valider_chaine(valeur, "nom", longueur_min=2)
+        self.__nom = _valider_chaine(valeur, "nom", longueur_min=2)
 
     @property
     def email(self) -> str:
-        return self._email
+        return self.__email
 
     @email.setter
     def email(self, valeur: str) -> None:
-        self._email = _valider_email(valeur)
+        self.__email = _valider_email(valeur)
 
     @property
     def role(self) -> str:
-        return self._role
+        return self.__role
 
     @role.setter
     def role(self, valeur: str) -> None:
-        self._role = _valider_chaine(valeur, "role", longueur_min=2)
+        self.__role = _valider_chaine(valeur, "role", longueur_min=2)
 
     def modifierInformation(self, information: str | dict) -> None:
         """Met à jour nom, email ou role de l'employé."""
@@ -359,54 +359,54 @@ class Employe:
 class Demande:
     """Demande exprimée par un client pouvant donner lieu à une campagne."""
 
-    _id: int
-    _description: str
-    _dateDemande: date
-    _statut: str = "En attente"
-    _client: Optional[Client] = None
+    __id: int
+    __description: str
+    __dateDemande: date
+    __statut: str = "En attente"
+    __client: Optional[Client] = None
     __campagne: Optional["Campagne"] = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self._id = _valider_id(self._id)
-        self.description = self._description
-        self.dateDemande = self._dateDemande
-        self.statut = self._statut
-        if self._client is not None:
-            if not isinstance(self._client, Client):
+        self.__id = _valider_id(self.__id)
+        self.description = self.__description
+        self.dateDemande = self.__dateDemande
+        self.statut = self.__statut
+        if self.__client is not None:
+            if not isinstance(self.__client, Client):
                 raise TypeError("client doit être une instance de Client.")
-            self._client._enregistrer_demande(self)
+            self.__client._enregistrer_demande(self)
 
     @property
     def id(self) -> int:
-        return self._id
+        return self.__id
 
     @property
     def description(self) -> str:
-        return self._description
+        return self.__description
 
     @description.setter
     def description(self, valeur: str) -> None:
-        self._description = _valider_chaine(valeur, "description", longueur_min=3)
+        self.__description = _valider_chaine(valeur, "description", longueur_min=3)
 
     @property
     def dateDemande(self) -> date:
-        return self._dateDemande
+        return self.__dateDemande
 
     @dateDemande.setter
     def dateDemande(self, valeur: date) -> None:
-        self._dateDemande = _valider_date(valeur, "dateDemande")
+        self.__dateDemande = _valider_date(valeur, "dateDemande")
 
     @property
     def statut(self) -> str:
-        return self._statut
+        return self.__statut
 
     @statut.setter
     def statut(self, valeur: str) -> None:
-        self._statut = _valider_choix(valeur, STATUTS_DEMANDE_VALIDES, "statut")
+        self.__statut = _valider_choix(valeur, STATUTS_DEMANDE_VALIDES, "statut")
 
     @property
     def client(self) -> Optional[Client]:
-        return self._client
+        return self.__client
 
     @property
     def campagne(self) -> Optional["Campagne"]:
@@ -430,8 +430,8 @@ class Demande:
             "description": self.description,
             "dateDemande": self.dateDemande.isoformat(),
             "statut": self.statut,
-            "client_id": self._client.id if self._client else None,
-            "client_nom": self._client.nom if self._client else None,
+            "client_id": self.__client.id if self.__client else None,
+            "client_nom": self.__client.nom if self.__client else None,
             "campagne_id": self.__campagne.id if self.__campagne else None,
         }
 
@@ -440,93 +440,93 @@ class Demande:
 class RapportPerformance:
     """Rapport chiffré des résultats d'une campagne publicitaire."""
 
-    _id: int
-    _dateRapport: date
-    _impressions: int
-    _clics: int
-    _conversions: int
-    _depenses: Decimal
+    __id: int
+    __dateRapport: date
+    __impressions: int
+    __clics: int
+    __conversions: int
+    __depenses: Decimal
     __taux_conversion: Decimal = field(default=Decimal("0.00"), init=False, repr=False)
     __evaluation: str = field(default="Non évaluée", init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self._id = _valider_id(self._id)
-        self._dateRapport = _valider_date(self._dateRapport, "dateRapport")
-        self._impressions = _valider_entier_positif(self._impressions, "impressions")
-        self._clics = _valider_entier_positif(self._clics, "clics")
-        self._conversions = _valider_entier_positif(self._conversions, "conversions")
-        self._depenses = _valider_decimal(self._depenses, "depenses", strictement_positif=False)
+        self.__id = _valider_id(self.__id)
+        self.__dateRapport = _valider_date(self.__dateRapport, "dateRapport")
+        self.__impressions = _valider_entier_positif(self.__impressions, "impressions")
+        self.__clics = _valider_entier_positif(self.__clics, "clics")
+        self.__conversions = _valider_entier_positif(self.__conversions, "conversions")
+        self.__depenses = _valider_decimal(self.__depenses, "depenses", strictement_positif=False)
         self._verifier_coherence_metriques()
         self.calculerTauxConversion()
         self.evaluerPerformance()
 
     def _verifier_coherence_metriques(self) -> None:
         """Assure la cohérence entonnoir : conversions <= clics <= impressions."""
-        if self._clics > self._impressions:
+        if self.__clics > self.__impressions:
             raise ValueError("Les clics ne peuvent pas dépasser les impressions.")
-        if self._conversions > self._clics:
+        if self.__conversions > self.__clics:
             raise ValueError("Les conversions ne peuvent pas dépasser les clics.")
 
     @property
     def id(self) -> int:
-        return self._id
+        return self.__id
 
     @property
     def dateRapport(self) -> date:
-        return self._dateRapport
+        return self.__dateRapport
 
     @dateRapport.setter
     def dateRapport(self, valeur: date) -> None:
-        self._dateRapport = _valider_date(valeur, "dateRapport")
+        self.__dateRapport = _valider_date(valeur, "dateRapport")
 
     @property
     def impressions(self) -> int:
-        return self._impressions
+        return self.__impressions
 
     @impressions.setter
     def impressions(self, valeur: int) -> None:
         nouveau = _valider_entier_positif(valeur, "impressions")
-        if nouveau < self._clics:
+        if nouveau < self.__clics:
             raise ValueError("Les impressions ne peuvent pas être inférieures aux clics.")
-        self._impressions = nouveau
+        self.__impressions = nouveau
         self.calculerTauxConversion()
         self.evaluerPerformance()
 
     @property
     def clics(self) -> int:
-        return self._clics
+        return self.__clics
 
     @clics.setter
     def clics(self, valeur: int) -> None:
         nouveau = _valider_entier_positif(valeur, "clics")
-        if nouveau > self._impressions:
+        if nouveau > self.__impressions:
             raise ValueError("Les clics ne peuvent pas dépasser les impressions.")
-        if nouveau < self._conversions:
+        if nouveau < self.__conversions:
             raise ValueError("Les clics ne peuvent pas être inférieurs aux conversions.")
-        self._clics = nouveau
+        self.__clics = nouveau
         self.calculerTauxConversion()
         self.evaluerPerformance()
 
     @property
     def conversions(self) -> int:
-        return self._conversions
+        return self.__conversions
 
     @conversions.setter
     def conversions(self, valeur: int) -> None:
         nouveau = _valider_entier_positif(valeur, "conversions")
-        if nouveau > self._clics:
+        if nouveau > self.__clics:
             raise ValueError("Les conversions ne peuvent pas dépasser les clics.")
-        self._conversions = nouveau
+        self.__conversions = nouveau
         self.calculerTauxConversion()
         self.evaluerPerformance()
 
     @property
     def depenses(self) -> Decimal:
-        return self._depenses
+        return self.__depenses
 
     @depenses.setter
     def depenses(self, valeur: Decimal) -> None:
-        self._depenses = _valider_decimal(valeur, "depenses", strictement_positif=False)
+        self.__depenses = _valider_decimal(valeur, "depenses", strictement_positif=False)
         self.evaluerPerformance()
 
     @property
@@ -537,9 +537,9 @@ class RapportPerformance:
     @property
     def taux_clic(self) -> Decimal:
         """Taux de clic CTR en pourcentage (lecture seule)."""
-        if self._impressions == 0:
+        if self.__impressions == 0:
             return Decimal("0.00")
-        ctr = (Decimal(self._clics) / Decimal(self._impressions)) * Decimal("100")
+        ctr = (Decimal(self.__clics) / Decimal(self.__impressions)) * Decimal("100")
         return ctr.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     @property
@@ -549,10 +549,10 @@ class RapportPerformance:
 
     def calculerTauxConversion(self) -> Decimal:
         """Calcule et mémorise le taux de conversion (%) à partir des clics et conversions."""
-        if self._clics == 0:
+        if self.__clics == 0:
             self.__taux_conversion = Decimal("0.00")
         else:
-            taux = (Decimal(self._conversions) / Decimal(self._clics)) * Decimal("100")
+            taux = (Decimal(self.__conversions) / Decimal(self.__clics)) * Decimal("100")
             self.__taux_conversion = taux.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return self.__taux_conversion
 
@@ -564,7 +564,7 @@ class RapportPerformance:
             self.__evaluation = "Excellente"
         elif taux >= Decimal("4.00") or (taux >= Decimal("2.50") and ctr >= Decimal("1.50")):
             self.__evaluation = "Bonne"
-        elif taux >= Decimal("1.50") or self._conversions > 0:
+        elif taux >= Decimal("1.50") or self.__conversions > 0:
             self.__evaluation = "Moyenne"
         else:
             self.__evaluation = "Faible"
@@ -573,8 +573,8 @@ class RapportPerformance:
     def to_dict(self) -> dict:
         """Adapte le rapport en dictionnaire sérialisable en JSON."""
         cout_par_conv = (
-            (self._depenses / Decimal(self._conversions)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            if self._conversions > 0
+            (self.__depenses / Decimal(self.__conversions)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            if self.__conversions > 0
             else Decimal("0.00")
         )
         return {
@@ -595,71 +595,71 @@ class RapportPerformance:
 class Tache:
     """Tâche opérationnelle d'une campagne pouvant être assignée à un employé."""
 
-    _id: int
-    _titre: str
-    _description: str
-    _dateLimite: date
-    _statut: str = "En cours"
-    _employe: Optional[Employe] = None
+    __id: int
+    __titre: str
+    __description: str
+    __dateLimite: date
+    __statut: str = "À faire"
+    __employe: Optional[Employe] = None
 
     def __post_init__(self) -> None:
-        self._id = _valider_id(self._id)
-        self.titre = self._titre
-        self.description = self._description
-        self.dateLimite = self._dateLimite
-        self.statut = self._statut
-        if self._employe is not None:
-            employe_initial = self._employe
-            self._employe = None
+        self.__id = _valider_id(self.__id)
+        self.titre = self.__titre
+        self.description = self.__description
+        self.dateLimite = self.__dateLimite
+        self.statut = self.__statut
+        if self.__employe is not None:
+            employe_initial = self.__employe
+            self.__employe = None
             self.assigner(employe_initial)
 
     @property
     def id(self) -> int:
-        return self._id
+        return self.__id
 
     @property
     def titre(self) -> str:
-        return self._titre
+        return self.__titre
 
     @titre.setter
     def titre(self, valeur: str) -> None:
-        self._titre = _valider_chaine(valeur, "titre", longueur_min=2)
+        self.__titre = _valider_chaine(valeur, "titre", longueur_min=2)
 
     @property
     def description(self) -> str:
-        return self._description
+        return self.__description
 
     @description.setter
     def description(self, valeur: str) -> None:
-        self._description = _valider_chaine(valeur, "description", longueur_min=2)
+        self.__description = _valider_chaine(valeur, "description", longueur_min=2)
 
     @property
     def dateLimite(self) -> date:
-        return self._dateLimite
+        return self.__dateLimite
 
     @dateLimite.setter
     def dateLimite(self, valeur: date) -> None:
-        self._dateLimite = _valider_date(valeur, "dateLimite")
+        self.__dateLimite = _valider_date(valeur, "dateLimite")
 
     @property
     def statut(self) -> str:
-        return self._statut
+        return self.__statut
 
     @statut.setter
     def statut(self, valeur: str) -> None:
-        self._statut = _valider_choix(valeur, STATUTS_TACHE_VALIDES, "statut")
+        self.__statut = _valider_choix(valeur, STATUTS_TACHE_VALIDES, "statut")
 
     @property
     def employe(self) -> Optional[Employe]:
-        return self._employe
+        return self.__employe
 
     def assigner(self, employe: Employe) -> None:
         """Assigne la tâche à un employé et synchronise sa liste de tâches."""
         if not isinstance(employe, Employe):
             raise TypeError("employe doit être une instance de Employe.")
-        if self._employe is not None and self._employe is not employe:
-            self._employe._retirer_tache(self)
-        self._employe = employe
+        if self.__employe is not None and self.__employe is not employe:
+            self.__employe._retirer_tache(self)
+        self.__employe = employe
         employe._enregistrer_tache(self)
 
     def changerStatut(self, nouveauStatut: str) -> None:
@@ -674,8 +674,8 @@ class Tache:
             "description": self.description,
             "dateLimite": self.dateLimite.isoformat(),
             "statut": self.statut,
-            "employe_id": self._employe.id if self._employe else None,
-            "employe_nom": self._employe.nom if self._employe else None,
+            "employe_id": self.__employe.id if self.__employe else None,
+            "employe_nom": self.__employe.nom if self.__employe else None,
         }
 
 
@@ -683,92 +683,92 @@ class Tache:
 class Campagne:
     """Campagne marketing contenant ses tâches et ses rapports de performance."""
 
-    _id: int
-    _nom: str
-    _objectif: str
-    _budget: Decimal
-    _dateDebut: date
-    _dateFin: date
-    _statut: str = "Plannifié"
-    _demande_id: Optional[int] = None
+    __id: int
+    __nom: str
+    __objectif: str
+    __budget: Decimal
+    __dateDebut: date
+    __dateFin: date
+    __statut: str = "Plannifié"
+    __demande_id: Optional[int] = None
     __taches: list[Tache] = field(default_factory=list, init=False, repr=False)
     __rapports: list[RapportPerformance] = field(default_factory=list, init=False, repr=False)
 
     def __post_init__(self) -> None:
-        self._id = _valider_id(self._id)
-        self.nom = self._nom
-        self.objectif = self._objectif
-        self.budget = self._budget
-        self._dateDebut = _valider_date(self._dateDebut, "dateDebut")
-        self._dateFin = _valider_date(self._dateFin, "dateFin")
-        if self._dateFin < self._dateDebut:
+        self.__id = _valider_id(self.__id)
+        self.nom = self.__nom
+        self.objectif = self.__objectif
+        self.budget = self.__budget
+        self.__dateDebut = _valider_date(self.__dateDebut, "dateDebut")
+        self.__dateFin = _valider_date(self.__dateFin, "dateFin")
+        if self.__dateFin < self.__dateDebut:
             raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
-        self.statut = self._statut
-        if self._demande_id is not None:
-            self._demande_id = _valider_id(self._demande_id, "demande_id")
+        self.statut = self.__statut
+        if self.__demande_id is not None:
+            self.__demande_id = _valider_id(self.__demande_id, "demande_id")
 
     @property
     def id(self) -> int:
-        return self._id
+        return self.__id
 
     @property
     def nom(self) -> str:
-        return self._nom
+        return self.__nom
 
     @nom.setter
     def nom(self, valeur: str) -> None:
-        self._nom = _valider_chaine(valeur, "nom", longueur_min=2)
+        self.__nom = _valider_chaine(valeur, "nom", longueur_min=2)
 
     @property
     def objectif(self) -> str:
-        return self._objectif
+        return self.__objectif
 
     @objectif.setter
     def objectif(self, valeur: str) -> None:
-        self._objectif = _valider_chaine(valeur, "objectif", longueur_min=3)
+        self.__objectif = _valider_chaine(valeur, "objectif", longueur_min=3)
 
     @property
     def budget(self) -> Decimal:
-        return self._budget
+        return self.__budget
 
     @budget.setter
     def budget(self, valeur: Decimal) -> None:
-        self._budget = _valider_decimal(valeur, "budget", strictement_positif=True)
+        self.__budget = _valider_decimal(valeur, "budget", strictement_positif=True)
 
     @property
     def dateDebut(self) -> date:
-        return self._dateDebut
+        return self.__dateDebut
 
     @dateDebut.setter
     def dateDebut(self, valeur: date) -> None:
         nouvelle = _valider_date(valeur, "dateDebut")
-        if nouvelle > self._dateFin:
+        if nouvelle > self.__dateFin:
             raise ValueError("dateDebut ne peut pas dépasser dateFin.")
-        self._dateDebut = nouvelle
+        self.__dateDebut = nouvelle
 
     @property
     def dateFin(self) -> date:
-        return self._dateFin
+        return self.__dateFin
 
     @dateFin.setter
     def dateFin(self, valeur: date) -> None:
         nouvelle = _valider_date(valeur, "dateFin")
-        if nouvelle < self._dateDebut:
+        if nouvelle < self.__dateDebut:
             raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
-        self._dateFin = nouvelle
+        self.__dateFin = nouvelle
 
     @property
     def statut(self) -> str:
-        return self._statut
+        return self.__statut
 
     @statut.setter
     def statut(self, valeur: str) -> None:
         alias = {"planifie": "Plannifié", "planifiee": "Plannifié", "plannifiee": "Plannifié"}
-        self._statut = _valider_choix(valeur, STATUTS_CAMPAGNE_VALIDES, "statut", alias=alias)
+        self.__statut = _valider_choix(valeur, STATUTS_CAMPAGNE_VALIDES, "statut", alias=alias)
 
     @property
     def demande_id(self) -> Optional[int]:
-        return self._demande_id
+        return self.__demande_id
 
     @property
     def taches(self) -> list[Tache]:
@@ -795,8 +795,8 @@ class Campagne:
         fin = _valider_date(nouvelle_fin, "dateFin")
         if fin < debut:
             raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
-        self._dateDebut = debut
-        self._dateFin = fin
+        self.__dateDebut = debut
+        self.__dateFin = fin
 
     def ajouterTache(self, nouvelletache: Tache) -> None:
         """Ajoute une tâche validée à la campagne en évitant les doublons."""
@@ -822,12 +822,12 @@ class Campagne:
             else _valider_id(rapport_id, "rapport_id")
         )
         rapport = RapportPerformance(
-            _id=prochain_id,
-            _dateRapport=dateRapport,
-            _impressions=impressions,
-            _clics=clics,
-            _conversions=conversions,
-            _depenses=depenses,
+            prochain_id,
+            dateRapport,
+            impressions,
+            clics,
+            conversions,
+            depenses,
         )
         self.__rapports.append(rapport)
         return rapport
@@ -843,7 +843,7 @@ class Campagne:
             "dateDebut": self.dateDebut.isoformat(),
             "dateFin": self.dateFin.isoformat(),
             "statut": self.statut,
-            "demande_id": self._demande_id,
+            "demande_id": self.__demande_id,
             "nb_taches": len(self.__taches),
             "nb_rapports": len(self.__rapports),
             "total_depenses": str(total_depenses.quantize(Decimal("0.01"))),
