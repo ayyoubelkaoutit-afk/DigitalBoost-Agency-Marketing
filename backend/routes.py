@@ -662,7 +662,7 @@ def creer_tache(campagne_id: int | None = None):
                 _titre=data.get("titre", ""),
                 _description=data.get("description", ""),
                 _dateLimite=_parser_date(data.get("dateLimite"), "dateLimite"),
-                _statut=data.get("statut", "En cours") or "En cours",
+                _statut=data.get("statut", "À faire") or "À faire",
                 _employe=emp,
             )
             campagne.ajouterTache(tache)

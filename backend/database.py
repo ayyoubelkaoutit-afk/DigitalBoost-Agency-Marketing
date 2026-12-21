@@ -76,7 +76,7 @@ def init_db(db_path: Optional[str | Path] = None, seed: bool = True) -> None:
                 titre TEXT NOT NULL,
                 description TEXT NOT NULL,
                 date_limite TEXT NOT NULL,
-                statut TEXT NOT NULL DEFAULT 'En cours',
+                statut TEXT NOT NULL DEFAULT 'À faire',
                 campagne_id INTEGER NOT NULL,
                 employe_id INTEGER,
                 FOREIGN KEY (campagne_id) REFERENCES campagnes(id) ON DELETE CASCADE,

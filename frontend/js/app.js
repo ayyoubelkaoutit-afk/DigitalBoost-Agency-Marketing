@@ -997,7 +997,7 @@
       document.getElementById("tacheId").value = "";
       document.getElementById("tacheCampagne").disabled = false;
       document.getElementById("tacheLimite").value = todayIso();
-      document.getElementById("tacheStatut").value = "En cours";
+      document.getElementById("tacheStatut").value = "À faire";
       document.getElementById("tacheModalTitle").textContent = "Nouvelle tâche";
       openModal("tacheModal");
     });
