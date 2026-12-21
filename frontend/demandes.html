@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DigitalBoost — Demandes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23171717'/%3E%3Crect x='7' y='21' width='4' height='8' rx='1.2' fill='%2385847E'/%3E%3Crect x='13' y='16' width='4' height='13' rx='1.2' fill='%23D4D3CE'/%3E%3Crect x='19' y='11' width='4' height='18' rx='1.2' fill='%23FFFFFF'/%3E%3Cpath d='M8 18.5L15 13.5L20 15L27.5 8' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M23.5 8H27.5V12' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='28' cy='25' r='2.5' fill='%2315803D' stroke='%23FFFFFF' stroke-width='1.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="demandes">
+  <div class="ui-mobile-bar">
+    <a class="ui-brand" href="index.html">
+      <svg class="ui-brand__logo" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="#171717"/>
+        <rect x="7" y="21" width="4" height="8" rx="1.2" fill="#85847E"/>
+        <rect x="13" y="16" width="4" height="13" rx="1.2" fill="#D4D3CE"/>
+        <rect x="19" y="11" width="4" height="18" rx="1.2" fill="#FFFFFF"/>
+        <path d="M8 18.5L15 13.5L20 15L27.5 8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M23.5 8H27.5V12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="28" cy="25" r="2.5" fill="#15803D" stroke="#FFFFFF" stroke-width="1.2"/>
+      </svg>
+      <span>
+        <span class="ui-brand__title">DigitalBoost</span>
+        <span class="ui-brand__sub">Marketing &amp; Analytics</span>
+      </span>
+    </a>
+    <button type="button" class="ui-btn ui-btn--sm" id="mobileMenuBtn">Menu</button>
+  </div>
+
+  <div class="ui-shell">
+    <aside class="ui-rail" id="sidebarRail">
+      <div>
+        <a class="ui-brand" href="index.html">
+          <svg class="ui-brand__logo" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#171717"/>
+            <rect x="7" y="21" width="4" height="8" rx="1.2" fill="#85847E"/>
+            <rect x="13" y="16" width="4" height="13" rx="1.2" fill="#D4D3CE"/>
+            <rect x="19" y="11" width="4" height="18" rx="1.2" fill="#FFFFFF"/>
+            <path d="M8 18.5L15 13.5L20 15L27.5 8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23.5 8H27.5V12" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="28" cy="25" r="2.5" fill="#15803D" stroke="#FFFFFF" stroke-width="1.2"/>
+          </svg>
+          <span>
+            <span class="ui-brand__title">DigitalBoost</span>
+            <span class="ui-brand__sub">Marketing &amp; Analytics</span>
+          </span>
+        </a>
+
+        <nav class="ui-nav" aria-label="Navigation principale">
+          <span class="ui-eyebrow ui-nav__section">Pilotage</span>
+          <a class="ui-nav__link" href="index.html">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Tableau de bord
+          </a>
+          <a class="ui-nav__link" href="clients.html">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Clients
+          </a>
+          <a class="ui-nav__link" href="demandes.html" aria-current="page">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+            Demandes
+          </a>
+
+          <span class="ui-eyebrow ui-nav__section">Opérations</span>
+          <a class="ui-nav__link" href="campagnes.html">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+            Campagnes
+          </a>
+          <a class="ui-nav__link" href="taches.html">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
+            Tâches
+          </a>
+          <a class="ui-nav__link" href="employes.html">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Employés
+          </a>
+          <a class="ui-nav__link" href="rapports.html">
+            <svg class="ui-nav__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            Rapports
+          </a>
+        </nav>
+      </div>
+
+      <div class="ui-rail__footer">
+        <div class="ui-rail__status"><span class="ui-dot"></span> API Flask + SQLite active</div>
+        <div style="margin-top:4px;">DigitalBoost Suite v1.0</div>
+      </div>
+    </aside>
+
+    <main class="ui-main">
+      <div class="ui-container">
+        <header class="ui-header">
+          <div>
+            <span class="ui-eyebrow">Pipeline briefs clients</span>
+            <h1 class="ui-header__title">Gestion des demandes</h1>
+            <p class="ui-header__desc">Qualifiez les demandes entrantes, ajustez leur statut et transformez-les en campagnes.</p>
+          </div>
+          <div class="ui-header__actions">
+            <button type="button" class="ui-btn ui-btn--primary" id="btnNouvelleDemande">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Nouvelle demande
+            </button>
+          </div>
+        </header>
+
+        <section class="ui-surface ui-toolbar">
+          <div class="ui-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" class="ui-input" id="demandeSearch" placeholder="Rechercher un brief ou client...">
+          </div>
+          <div class="ui-segmented" id="demandeStatutFilter"></div>
+        </section>
+
+        <section class="ui-surface">
+          <div class="ui-table-wrap">
+            <table class="ui-table">
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Description du besoin</th>
+                  <th>Date demande</th>
+                  <th>Statut</th>
+                  <th>Campagne liée</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="demandesBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Demande -->
+  <div class="ui-modal-backdrop" id="demandeModal" role="dialog" aria-modal="true">
+    <div class="ui-modal">
+      <div class="ui-modal__head">
+        <h2 class="ui-modal__title" id="demandeModalTitle">Nouvelle demande</h2>
+        <button type="button" class="ui-btn ui-btn--icon" data-close-modal="demandeModal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="demandeForm">
+        <input type="hidden" id="demandeId">
+        <div class="ui-form-grid">
+          <div class="ui-field ui-field--full">
+            <label class="ui-label" for="demandeClient">Client</label>
+            <select class="ui-select" id="demandeClient" required></select>
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="demandeDate">Date de demande</label>
+            <input type="date" class="ui-input" id="demandeDate" required>
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="demandeStatut">Statut</label>
+            <select class="ui-select" id="demandeStatut"></select>
+          </div>
+          <div class="ui-field ui-field--full">
+            <label class="ui-label" for="demandeDesc">Description du besoin</label>
+            <textarea class="ui-textarea" id="demandeDesc" required placeholder="Objectif marketing, canaux souhaités, audience..."></textarea>
+          </div>
+        </div>
+        <div class="ui-modal__foot">
+          <button type="button" class="ui-btn" data-close-modal="demandeModal">Annuler</button>
+          <button type="submit" class="ui-btn ui-btn--primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Conversion Demande -> Campagne -->
+  <div class="ui-modal-backdrop" id="convertModal" role="dialog" aria-modal="true">
+    <div class="ui-modal">
+      <div class="ui-modal__head">
+        <h2 class="ui-modal__title">Convertir en campagne</h2>
+        <button type="button" class="ui-btn ui-btn--icon" data-close-modal="convertModal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="convertForm">
+        <input type="hidden" id="convertDemandeId">
+        <div class="ui-form-grid">
+          <div class="ui-field ui-field--full">
+            <label class="ui-label" for="convertNom">Nom de la campagne</label>
+            <input class="ui-input" id="convertNom" required placeholder="Ex : Campagne Acquisition Q1">
+          </div>
+          <div class="ui-field ui-field--full">
+            <label class="ui-label" for="convertObjectif">Objectif</label>
+            <input class="ui-input" id="convertObjectif" required>
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="convertBudget">Budget (MAD)</label>
+            <input type="number" step="0.01" min="1" class="ui-input" id="convertBudget" required placeholder="15000.00">
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="convertStatut">Statut initial</label>
+            <select class="ui-select" id="convertStatut"></select>
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="convertDebut">Date de début</label>
+            <input type="date" class="ui-input" id="convertDebut" required>
+          </div>
+          <div class="ui-field">
+            <label class="ui-label" for="convertFin">Date de fin</label>
+            <input type="date" class="ui-input" id="convertFin" required>
+          </div>
+        </div>
+        <div class="ui-modal__foot">
+          <button type="button" class="ui-btn" data-close-modal="convertModal">Annuler</button>
+          <button type="submit" class="ui-btn ui-btn--primary">Créer la campagne</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="ui-toast-stack" id="toastStack" aria-live="polite"></div>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
