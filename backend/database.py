@@ -163,13 +163,15 @@ def row_to_objet(modele: str, row: sqlite3.Row, ref=None):
     raise ValueError(f"Modèle inconnu : {modele}")
 
 
-def charger_employes(conn: sqlite3.Connection) -> dict[int, Employe]:
-    """Charge les employés avec leurs tâches assignées en une seule passe."""
+def charger_employes(conn: sqlite3.Connection) -> tuple[dict[int, Employe], list[Tache]]:
+    """Charge les employés et leurs tâches assignées en une seule passe."""
     employes = {r["id"]: row_to_objet("employe", r) for r in conn.execute("SELECT * FROM employes ORDER BY id DESC")}
-    for rt in conn.execute("SELECT * FROM taches WHERE employe_id IS NOT NULL ORDER BY date_limite ASC, id DESC"):
-        if rt["employe_id"] in employes:
-            row_to_objet("tache", rt, employes[rt["employe_id"]])
-    return employes
+    taches = [
+        row_to_objet("tache", rt, employes[rt["employe_id"]])
+        for rt in conn.execute("SELECT * FROM taches WHERE employe_id IS NOT NULL ORDER BY date_limite ASC, id DESC")
+        if rt["employe_id"] in employes
+    ]
+    return employes, taches
 
 
 def charger_campagnes(

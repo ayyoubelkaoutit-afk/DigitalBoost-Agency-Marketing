@@ -202,7 +202,6 @@ class Employe:
     _nom: str
     _email: str
     _role: str
-    _taches: list["Tache"] = field(default_factory=list, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         self._id = _valider_id(self._id)
@@ -241,16 +240,13 @@ class Employe:
     def modifierInformation(self, information: str | dict) -> None:
         _appliquer_modifications(self, information, ("nom", "email", "role"))
 
-    def _ajouter_tache(self, tache: "Tache") -> None:
-        if tache not in self._taches:
-            self._taches.append(tache)
-
-    def _retirer_tache(self, tache: "Tache") -> None:
-        if tache in self._taches:
-            self._taches.remove(tache)
-
-    def getTacheAssociee(self) -> list["Tache"]:
-        return list(self._taches)
+    def getTacheAssociee(self, taches: Optional[list["Tache"]] = None) -> list["Tache"]:
+        """Retourne les tâches associées à cet employé parmi la liste fournie."""
+        return [
+            t
+            for t in (taches or ())
+            if t.employe is self or (self._id is not None and t.employe is not None and t.employe.id == self._id)
+        ]
 
     def to_dict(self) -> dict:
         return {
@@ -258,7 +254,6 @@ class Employe:
             "nom": self._nom,
             "email": self._email,
             "role": self._role,
-            "nb_taches": len(self._taches),
         }
 
 
@@ -351,8 +346,6 @@ class RapportPerformance:
     _conversions: int
     _depenses: Decimal
     _campagne: Optional["Campagne"] = field(default=None, repr=False, compare=False)
-    _taux_conversion: Decimal = field(default=Decimal("0.00"), init=False, repr=False, compare=False)
-    _evaluation: str = field(default="Faible", init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         self._id = _valider_id(self._id)
@@ -367,8 +360,6 @@ class RapportPerformance:
             raise ValueError("Les clics ne peuvent pas dépasser les impressions.")
         if self._conversions > self._clics:
             raise ValueError("Les conversions ne peuvent pas dépasser les clics.")
-        self.calculerTauxConversion()
-        self._evaluation = self.evaluerPerformance
 
     @property
     def id(self) -> Optional[int]:
@@ -400,7 +391,10 @@ class RapportPerformance:
 
     @property
     def taux_conversion(self) -> Decimal:
-        return self._taux_conversion
+        if self._clics == 0:
+            return Decimal("0.00")
+        taux = (Decimal(self._conversions) / Decimal(self._clics)) * Decimal("100")
+        return taux.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     @property
     def cout_par_conversion(self) -> Decimal:
@@ -408,18 +402,11 @@ class RapportPerformance:
             return Decimal("0.00")
         return (self._depenses / Decimal(self._conversions)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
-    @property
-    def evaluation(self) -> str:
-        return self.evaluerPerformance
-
     def calculerTauxConversion(self) -> float:
-        """Calcule (conversions / clics) * 100, mémorise à 2 décimales et retourne un float."""
+        """Calcule (conversions / clics) * 100 et retourne un float (0.0 si clics == 0)."""
         if self._clics == 0:
-            self._taux_conversion = Decimal("0.00")
             return 0.0
-        taux = (Decimal(self._conversions) / Decimal(self._clics)) * Decimal("100")
-        self._taux_conversion = taux.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        return float(self._taux_conversion)
+        return float(self.taux_conversion)
 
     @property
     def evaluerPerformance(self) -> str:
@@ -427,19 +414,20 @@ class RapportPerformance:
         taux = self.calculerTauxConversion()
         budget_respecte = self._campagne is None or self._depenses <= self._campagne.budget
         if self._conversions == 0 or (taux < 1.5 and not budget_respecte):
-            self._evaluation = "Faible"
-        elif taux >= 8.0 and self._conversions >= 100 and budget_respecte:
-            self._evaluation = "Excellente"
-        elif taux >= 4.0 and self._conversions >= 30 and budget_respecte:
-            self._evaluation = "Bonne"
-        elif taux >= 1.5 or (self._conversions > 0 and budget_respecte):
-            self._evaluation = "Moyenne"
-        else:
-            self._evaluation = "Faible"
-        return self._evaluation
+            return "Faible"
+        if taux >= 8.0 and self._conversions >= 100 and budget_respecte:
+            return "Excellente"
+        if taux >= 4.0 and self._conversions >= 30 and budget_respecte:
+            return "Bonne"
+        if taux >= 1.5 or (self._conversions > 0 and budget_respecte):
+            return "Moyenne"
+        return "Faible"
+
+    @property
+    def evaluation(self) -> str:
+        return self.evaluerPerformance
 
     def to_dict(self) -> dict:
-        eval_perf = self.evaluerPerformance
         return {
             "id": self._id,
             "dateRapport": self._dateRapport.isoformat(),
@@ -447,9 +435,9 @@ class RapportPerformance:
             "clics": self._clics,
             "conversions": self._conversions,
             "depenses": str(self._depenses),
-            "taux_conversion": str(self._taux_conversion),
+            "taux_conversion": str(self.taux_conversion),
             "cout_par_conversion": str(self.cout_par_conversion),
-            "evaluation": eval_perf,
+            "evaluation": self.evaluerPerformance,
         }
 
 
@@ -518,10 +506,7 @@ class Tache:
     def assigner(self, employe: Employe) -> None:
         if not isinstance(employe, Employe):
             raise TypeError("employe doit être une instance de Employe.")
-        if self._employe is not None and self._employe is not employe:
-            self._employe._retirer_tache(self)
         self._employe = employe
-        employe._ajouter_tache(self)
 
     def changerStatut(self, nouveauStatut: str) -> None:
         self.statut = nouveauStatut

@@ -388,17 +388,23 @@ def supprimer_campagne(campagne_id: int):
 @api_bp.get("/employes")
 def lister_employes():
     with get_connection(_db()) as conn:
-        employes = charger_employes(conn)
-        return jsonify([{**e.to_dict(), "taches": [t.to_dict() for t in e.getTacheAssociee()]} for e in employes.values()]), 200
+        employes, taches = charger_employes(conn)
+        resultat = []
+        for e in employes.values():
+            associees = e.getTacheAssociee(taches)
+            resultat.append({**e.to_dict(), "nb_taches": len(associees), "taches": [t.to_dict() for t in associees]})
+        return jsonify(resultat), 200
 
 
 @api_bp.get("/employes/<int:employe_id>")
 def obtenir_employe(employe_id: int):
     with get_connection(_db()) as conn:
-        emp = charger_employes(conn).get(employe_id)
+        employes, taches = charger_employes(conn)
+        emp = employes.get(employe_id)
         if not emp:
             return _err("Employé introuvable.", 404)
-        return jsonify({**emp.to_dict(), "taches": [t.to_dict() for t in emp.getTacheAssociee()]}), 200
+        associees = emp.getTacheAssociee(taches)
+        return jsonify({**emp.to_dict(), "nb_taches": len(associees), "taches": [t.to_dict() for t in associees]}), 200
 
 
 @api_bp.post("/employes")
@@ -407,7 +413,7 @@ def creer_employe():
     emp = Employe(None, d.get("nom", ""), d.get("email", ""), d.get("role", ""))
     with get_connection(_db()) as conn:
         cur = conn.execute("INSERT INTO employes (nom, email, role) VALUES (?, ?, ?)", (emp.nom, emp.email, emp.role))
-    return jsonify({**emp.to_dict(), "id": cur.lastrowid}), 201
+    return jsonify({**emp.to_dict(), "id": cur.lastrowid, "nb_taches": 0}), 201
 
 
 @api_bp.put("/employes/<int:employe_id>")
