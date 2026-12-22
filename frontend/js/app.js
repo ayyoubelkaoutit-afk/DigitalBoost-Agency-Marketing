@@ -628,6 +628,7 @@
 
         document.getElementById("campagneDetailContent").innerHTML = `
           <p class="ui-muted" style="margin-bottom:12px">${escapeHtml(c.objectif)}</p>
+          ${c.demande_id ? `<p class="ui-cell-sub" style="margin-bottom:12px">Demande liée : #${c.demande_id}${c.demande_description ? " — " + escapeHtml(c.demande_description) : ""}</p>` : ""}
           <div style="margin-bottom:16px">${rapportHtml}</div>
           <h3 class="ui-eyebrow" style="margin-bottom:6px">Tâches (${c.taches.length})</h3>
           <div>${tachesHtml}</div>

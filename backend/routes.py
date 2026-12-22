@@ -269,9 +269,9 @@ def convertir_demande_en_campagne(demande_id: int):
         campagne = Campagne(
             None, d.get("nom", ""), d.get("objectif", demande.description),
             _champ(d.get("budget"), "budget", "decimal"), _champ(d.get("dateDebut"), "dateDebut", "date"),
-            _champ(d.get("dateFin"), "dateFin", "date"), d.get("statut") or "Plannifié", demande.id,
+            _champ(d.get("dateFin"), "dateFin", "date"), d.get("statut") or "Plannifié", demande,
         )
-        demande.associer_campagne(campagne)
+        demande.changerStatut("Acceptée")
         cur = conn.execute(
             "INSERT INTO campagnes (nom, objectif, budget, date_debut, date_fin, statut, demande_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (campagne.nom, campagne.objectif, str(campagne.budget), campagne.dateDebut.isoformat(), campagne.dateFin.isoformat(), campagne.statut, demande.id),
@@ -311,23 +311,30 @@ def obtenir_campagne(campagne_id: int):
 def creer_campagne():
     d = _json()
     demande_id = _champ(d["demande_id"], "demande_id", "int") if d.get("demande_id") not in (None, "") else None
-    campagne = Campagne(
-        None, d.get("nom", ""), d.get("objectif", ""), _champ(d.get("budget"), "budget", "decimal"),
-        _champ(d.get("dateDebut"), "dateDebut", "date"), _champ(d.get("dateFin"), "dateFin", "date"),
-        d.get("statut") or "Plannifié", demande_id,
-    )
+    nom = d.get("nom", "")
+    objectif = d.get("objectif", "")
+    budget = _champ(d.get("budget"), "budget", "decimal")
+    date_debut = _champ(d.get("dateDebut"), "dateDebut", "date")
+    date_fin = _champ(d.get("dateFin"), "dateFin", "date")
+    statut = d.get("statut") or "Plannifié"
     with get_connection(_db()) as conn:
+        demande = None
         if demande_id is not None:
-            if not conn.execute("SELECT id FROM demandes WHERE id = ?", (demande_id,)).fetchone():
+            row_dem = conn.execute("SELECT * FROM demandes WHERE id = ?", (demande_id,)).fetchone()
+            if not row_dem:
                 return _err("Demande associée introuvable.", 404)
             if conn.execute("SELECT id FROM campagnes WHERE demande_id = ?", (demande_id,)).fetchone():
                 return _err("Cette demande est déjà liée à une autre campagne.")
+            rc = conn.execute("SELECT * FROM clients WHERE id = ?", (row_dem["client_id"],)).fetchone()
+            demande = row_to_objet("demande", row_dem, row_to_objet("client", rc) if rc else None)
+        campagne = Campagne(None, nom, objectif, budget, date_debut, date_fin, statut, demande)
         cur = conn.execute(
             "INSERT INTO campagnes (nom, objectif, budget, date_debut, date_fin, statut, demande_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (campagne.nom, campagne.objectif, str(campagne.budget), campagne.dateDebut.isoformat(), campagne.dateFin.isoformat(), campagne.statut, demande_id),
+            (campagne.nom, campagne.objectif, str(campagne.budget), campagne.dateDebut.isoformat(), campagne.dateFin.isoformat(), campagne.statut, demande.id if demande else None),
         )
-        if demande_id is not None:
-            conn.execute("UPDATE demandes SET statut = 'Acceptée' WHERE id = ?", (demande_id,))
+        if demande is not None:
+            demande.changerStatut("Acceptée")
+            conn.execute("UPDATE demandes SET statut = ? WHERE id = ?", (demande.statut, demande.id))
         return jsonify({**campagne.to_dict(), "id": cur.lastrowid}), 201
 
 

@@ -266,7 +266,6 @@ class Demande:
     _dateDemande: date
     _statut: str = "En attente"
     _client: Optional[Client] = field(default=None, repr=False, compare=False)
-    _campagne: Optional["Campagne"] = field(default=None, init=False, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         self._id = _valider_id(self._id)
@@ -310,18 +309,8 @@ class Demande:
     def client(self) -> Optional[Client]:
         return self._client
 
-    @property
-    def campagne(self) -> Optional["Campagne"]:
-        return self._campagne
-
     def changerStatut(self, nouveauStatut: str) -> None:
         self.statut = nouveauStatut
-
-    def associer_campagne(self, campagne: "Campagne") -> None:
-        if not isinstance(campagne, Campagne):
-            raise TypeError("campagne doit être une instance de Campagne.")
-        self._campagne = campagne
-        self.statut = "Acceptée"
 
     def to_dict(self) -> dict:
         return {
@@ -331,7 +320,6 @@ class Demande:
             "statut": self._statut,
             "client_id": self._client.id if self._client else None,
             "client_nom": self._client.nom if self._client else None,
-            "campagne_id": self._campagne.id if self._campagne else None,
         }
 
 
@@ -534,7 +522,7 @@ class Campagne:
     _dateDebut: date
     _dateFin: date
     _statut: str = "Plannifié"
-    _demande_id: Optional[int] = None
+    _demande: Optional[Demande] = field(default=None, repr=False, compare=False)
     _taches: list[Tache] = field(default_factory=list, init=False, repr=False, compare=False)
     _rapports: list[RapportPerformance] = field(default_factory=list, init=False, repr=False, compare=False)
 
@@ -550,7 +538,8 @@ class Campagne:
         self._dateDebut = debut
         self._dateFin = fin
         self.statut = self._statut
-        self._demande_id = _valider_id(self._demande_id, "demande_id")
+        if self._demande is not None and not isinstance(self._demande, Demande):
+            raise TypeError("demande doit être une instance de Demande.")
 
     @property
     def id(self) -> Optional[int]:
@@ -611,8 +600,12 @@ class Campagne:
         self._statut = _choix(valeur, STATUTS_CAMPAGNE_VALIDES, "statut")
 
     @property
+    def demande(self) -> Optional[Demande]:
+        return self._demande
+
+    @property
     def demande_id(self) -> Optional[int]:
-        return self._demande_id
+        return self._demande.id if self._demande else None
 
     @property
     def taches(self) -> list[Tache]:
@@ -664,7 +657,8 @@ class Campagne:
             "dateDebut": self._dateDebut.isoformat(),
             "dateFin": self._dateFin.isoformat(),
             "statut": self._statut,
-            "demande_id": self._demande_id,
+            "demande_id": self.demande_id,
+            "demande_description": self._demande.description if self._demande else None,
             "nb_taches": len(self._taches),
             "nb_rapports": len(self._rapports),
             "total_depenses": str(self.total_depenses),

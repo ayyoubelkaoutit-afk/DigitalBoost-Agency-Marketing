@@ -152,7 +152,7 @@ def row_to_objet(modele: str, row: sqlite3.Row, ref=None):
         return Campagne(
             row["id"], row["nom"], row["objectif"], Decimal(row["budget"]),
             date.fromisoformat(row["date_debut"]), date.fromisoformat(row["date_fin"]),
-            row["statut"], row["demande_id"],
+            row["statut"], ref,
         )
     if modele == "tache":
         return Tache(row["id"], row["titre"], row["description"], date.fromisoformat(row["date_limite"]), row["statut"], ref)
@@ -178,12 +178,20 @@ def charger_campagnes(
     conn: sqlite3.Connection,
     campagne_id: Optional[int] = None,
 ) -> tuple[list[Campagne], dict[int, Employe]]:
-    """Charge les campagnes, leurs tâches (liées aux employés) et leurs rapports sans requêtes N+1."""
+    """Charge les campagnes (avec demande liée), leurs tâches et leurs rapports sans requêtes N+1."""
     employes = {r["id"]: row_to_objet("employe", r) for r in conn.execute("SELECT * FROM employes ORDER BY id DESC")}
+    clients = {r["id"]: row_to_objet("client", r) for r in conn.execute("SELECT * FROM clients")}
+    demandes = {
+        rd["id"]: row_to_objet("demande", rd, clients.get(rd["client_id"]))
+        for rd in conn.execute("SELECT * FROM demandes")
+    }
     sql_camp = "SELECT * FROM campagnes WHERE id = ?" if campagne_id is not None else "SELECT * FROM campagnes ORDER BY id DESC"
     params = (campagne_id,) if campagne_id is not None else ()
 
-    campagnes = {rc["id"]: row_to_objet("campagne", rc) for rc in conn.execute(sql_camp, params)}
+    campagnes = {
+        rc["id"]: row_to_objet("campagne", rc, demandes.get(rc["demande_id"]))
+        for rc in conn.execute(sql_camp, params)
+    }
     if not campagnes:
         return [], employes
 
