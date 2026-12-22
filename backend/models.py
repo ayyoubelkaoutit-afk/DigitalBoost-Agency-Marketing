@@ -350,6 +350,7 @@ class RapportPerformance:
     _clics: int
     _conversions: int
     _depenses: Decimal
+    _campagne: Optional["Campagne"] = field(default=None, repr=False, compare=False)
     _taux_conversion: Decimal = field(default=Decimal("0.00"), init=False, repr=False, compare=False)
     _evaluation: str = field(default="Faible", init=False, repr=False, compare=False)
 
@@ -360,12 +361,14 @@ class RapportPerformance:
         self._clics = _entier(self._clics, "clics")
         self._conversions = _entier(self._conversions, "conversions")
         self._depenses = _decimal(self._depenses, "depenses")
+        if self._campagne is not None and not isinstance(self._campagne, Campagne):
+            raise TypeError("campagne doit être une instance de Campagne.")
         if self._clics > self._impressions:
             raise ValueError("Les clics ne peuvent pas dépasser les impressions.")
         if self._conversions > self._clics:
             raise ValueError("Les conversions ne peuvent pas dépasser les clics.")
         self.calculerTauxConversion()
-        self.evaluerPerformance()
+        self._evaluation = self.evaluerPerformance
 
     @property
     def id(self) -> Optional[int]:
@@ -392,46 +395,51 @@ class RapportPerformance:
         return self._depenses
 
     @property
+    def campagne(self) -> Optional["Campagne"]:
+        return self._campagne
+
+    @property
     def taux_conversion(self) -> Decimal:
         return self._taux_conversion
 
     @property
-    def taux_clic(self) -> Decimal:
-        if self._impressions == 0:
+    def cout_par_conversion(self) -> Decimal:
+        if self._conversions == 0:
             return Decimal("0.00")
-        return ((Decimal(self._clics) / Decimal(self._impressions)) * Decimal("100")).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP
-        )
+        return (self._depenses / Decimal(self._conversions)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
     @property
     def evaluation(self) -> str:
-        return self._evaluation
+        return self.evaluerPerformance
 
-    def calculerTauxConversion(self) -> None:
+    def calculerTauxConversion(self) -> float:
+        """Calcule (conversions / clics) * 100, mémorise à 2 décimales et retourne un float."""
         if self._clics == 0:
             self._taux_conversion = Decimal("0.00")
-        else:
-            taux = (Decimal(self._conversions) / Decimal(self._clics)) * Decimal("100")
-            self._taux_conversion = taux.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            return 0.0
+        taux = (Decimal(self._conversions) / Decimal(self._clics)) * Decimal("100")
+        self._taux_conversion = taux.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        return float(self._taux_conversion)
 
-    def evaluerPerformance(self) -> None:
-        self.calculerTauxConversion()
-        taux, ctr = self._taux_conversion, self.taux_clic
-        if taux >= Decimal("8.00") and ctr >= Decimal("2.00"):
+    @property
+    def evaluerPerformance(self) -> str:
+        """Évalue via taux de conversion (seuils projet 8/4/1.5%), respect du budget (<= 100%) et volume (100/30 conversions)."""
+        taux = self.calculerTauxConversion()
+        budget_respecte = self._campagne is None or self._depenses <= self._campagne.budget
+        if self._conversions == 0 or (taux < 1.5 and not budget_respecte):
+            self._evaluation = "Faible"
+        elif taux >= 8.0 and self._conversions >= 100 and budget_respecte:
             self._evaluation = "Excellente"
-        elif taux >= Decimal("4.00") or (taux >= Decimal("2.50") and ctr >= Decimal("1.50")):
+        elif taux >= 4.0 and self._conversions >= 30 and budget_respecte:
             self._evaluation = "Bonne"
-        elif taux >= Decimal("1.50") or self._conversions > 0:
+        elif taux >= 1.5 or (self._conversions > 0 and budget_respecte):
             self._evaluation = "Moyenne"
         else:
             self._evaluation = "Faible"
+        return self._evaluation
 
     def to_dict(self) -> dict:
-        cpa = (
-            (self._depenses / Decimal(self._conversions)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            if self._conversions > 0
-            else Decimal("0.00")
-        )
+        eval_perf = self.evaluerPerformance
         return {
             "id": self._id,
             "dateRapport": self._dateRapport.isoformat(),
@@ -439,10 +447,9 @@ class RapportPerformance:
             "clics": self._clics,
             "conversions": self._conversions,
             "depenses": str(self._depenses),
-            "taux_clic": str(self.taux_clic),
             "taux_conversion": str(self._taux_conversion),
-            "cout_par_conversion": str(cpa),
-            "evaluation": self._evaluation,
+            "cout_par_conversion": str(self.cout_par_conversion),
+            "evaluation": eval_perf,
         }
 
 
@@ -551,7 +558,12 @@ class Campagne:
         self.nom = self._nom
         self.objectif = self._objectif
         self.budget = self._budget
-        self.replanifier(self._dateDebut, self._dateFin)
+        debut = _date(self._dateDebut, "dateDebut")
+        fin = _date(self._dateFin, "dateFin")
+        if fin < debut:
+            raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
+        self._dateDebut = debut
+        self._dateFin = fin
         self.statut = self._statut
         self._demande_id = _valider_id(self._demande_id, "demande_id")
 
@@ -589,7 +601,10 @@ class Campagne:
 
     @dateDebut.setter
     def dateDebut(self, valeur: date) -> None:
-        self.replanifier(valeur, self._dateFin)
+        debut = _date(valeur, "dateDebut")
+        if self._dateFin < debut:
+            raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
+        self._dateDebut = debut
 
     @property
     def dateFin(self) -> date:
@@ -597,7 +612,10 @@ class Campagne:
 
     @dateFin.setter
     def dateFin(self, valeur: date) -> None:
-        self.replanifier(self._dateDebut, valeur)
+        fin = _date(valeur, "dateFin")
+        if fin < self._dateDebut:
+            raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
+        self._dateFin = fin
 
     @property
     def statut(self) -> str:
@@ -623,16 +641,12 @@ class Campagne:
     def rapport(self) -> Optional[RapportPerformance]:
         return self._rapports[-1] if self._rapports else None
 
+    @property
+    def total_depenses(self) -> Decimal:
+        return sum((r.depenses for r in self._rapports), Decimal("0.00")).quantize(Decimal("0.01"))
+
     def changerStatut(self, nouveauStatut: str) -> None:
         self.statut = nouveauStatut
-
-    def replanifier(self, dateDebut: date, dateFin: date) -> None:
-        debut = _date(dateDebut, "dateDebut")
-        fin = _date(dateFin, "dateFin")
-        if fin < debut:
-            raise ValueError("dateFin doit être postérieure ou égale à dateDebut.")
-        self._dateDebut = debut
-        self._dateFin = fin
 
     def ajouterTache(self, nouvelletache: Tache) -> None:
         if not isinstance(nouvelletache, Tache):
@@ -652,12 +666,11 @@ class Campagne:
         depenses: Decimal,
         rapport_id: Optional[int] = None,
     ) -> RapportPerformance:
-        rapport = RapportPerformance(rapport_id, dateRapport, impressions, clics, conversions, depenses)
+        rapport = RapportPerformance(rapport_id, dateRapport, impressions, clics, conversions, depenses, self)
         self._rapports.append(rapport)
         return rapport
 
     def to_dict(self) -> dict:
-        total_depenses = sum((r.depenses for r in self._rapports), Decimal("0.00"))
         return {
             "id": self._id,
             "nom": self._nom,
@@ -669,7 +682,7 @@ class Campagne:
             "demande_id": self._demande_id,
             "nb_taches": len(self._taches),
             "nb_rapports": len(self._rapports),
-            "total_depenses": str(total_depenses.quantize(Decimal("0.01"))),
+            "total_depenses": str(self.total_depenses),
             "taches": [t.to_dict() for t in self._taches],
             "rapport": self.rapport.to_dict() if self.rapport else None,
             "rapports": [r.to_dict() for r in self._rapports],

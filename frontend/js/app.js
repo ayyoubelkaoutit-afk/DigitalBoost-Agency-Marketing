@@ -621,7 +621,7 @@
                 <span class="${badgeClass(c.rapport.evaluation)}">${escapeHtml(c.rapport.evaluation)}</span>
               </div>
               <div class="ui-tabular ui-cell-sub">
-                ${formatNumber(c.rapport.impressions)} impressions · ${formatNumber(c.rapport.clics)} clics (CTR ${escapeHtml(c.rapport.taux_clic)}%) · ${formatNumber(c.rapport.conversions)} conversions (${escapeHtml(c.rapport.taux_conversion)}%)
+                ${formatNumber(c.rapport.impressions)} impressions · ${formatNumber(c.rapport.clics)} clics · ${formatNumber(c.rapport.conversions)} conversions (${escapeHtml(c.rapport.taux_conversion)}%)
               </div>
             </div>`
           : `<p class="ui-muted">Aucun rapport généré.</p>`;
@@ -1083,7 +1083,7 @@
             </td>
             <td class="ui-tabular">${escapeHtml(r.dateRapport)}</td>
             <td class="ui-tabular">${formatNumber(r.impressions)}</td>
-            <td class="ui-tabular">${formatNumber(r.clics)} <span class="ui-muted">(${escapeHtml(r.taux_clic)}%)</span></td>
+            <td class="ui-tabular">${formatNumber(r.clics)}</td>
             <td class="ui-tabular">${formatNumber(r.conversions)}</td>
             <td class="ui-tabular"><strong>${escapeHtml(r.taux_conversion)} %</strong></td>
             <td class="ui-tabular">

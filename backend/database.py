@@ -148,11 +148,17 @@ def row_to_objet(modele: str, row: sqlite3.Row, ref=None):
         return Employe(row["id"], row["nom"], row["email"], row["role"])
     if modele == "demande":
         return Demande(row["id"], row["description"], date.fromisoformat(row["date_demande"]), row["statut"], ref)
+    if modele == "campagne":
+        return Campagne(
+            row["id"], row["nom"], row["objectif"], Decimal(row["budget"]),
+            date.fromisoformat(row["date_debut"]), date.fromisoformat(row["date_fin"]),
+            row["statut"], row["demande_id"],
+        )
     if modele == "tache":
         return Tache(row["id"], row["titre"], row["description"], date.fromisoformat(row["date_limite"]), row["statut"], ref)
     if modele == "rapport":
         return RapportPerformance(
-            row["id"], date.fromisoformat(row["date_rapport"]), row["impressions"], row["clics"], row["conversions"], Decimal(row["depenses"])
+            row["id"], date.fromisoformat(row["date_rapport"]), row["impressions"], row["clics"], row["conversions"], Decimal(row["depenses"]), ref
         )
     raise ValueError(f"Modèle inconnu : {modele}")
 
@@ -175,14 +181,7 @@ def charger_campagnes(
     sql_camp = "SELECT * FROM campagnes WHERE id = ?" if campagne_id is not None else "SELECT * FROM campagnes ORDER BY id DESC"
     params = (campagne_id,) if campagne_id is not None else ()
 
-    campagnes = {
-        rc["id"]: Campagne(
-            rc["id"], rc["nom"], rc["objectif"], Decimal(rc["budget"]),
-            date.fromisoformat(rc["date_debut"]), date.fromisoformat(rc["date_fin"]),
-            rc["statut"], rc["demande_id"],
-        )
-        for rc in conn.execute(sql_camp, params)
-    }
+    campagnes = {rc["id"]: row_to_objet("campagne", rc) for rc in conn.execute(sql_camp, params)}
     if not campagnes:
         return [], employes
 

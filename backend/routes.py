@@ -345,10 +345,14 @@ def modifier_campagne(campagne_id: int):
             c.objectif = d["objectif"]
         if "budget" in d:
             c.budget = _champ(d["budget"], "budget", "decimal")
-        c.replanifier(
-            _champ(d["dateDebut"], "dateDebut", "date") if "dateDebut" in d else c.dateDebut,
-            _champ(d["dateFin"], "dateFin", "date") if "dateFin" in d else c.dateFin,
-        )
+        debut = _champ(d["dateDebut"], "dateDebut", "date") if "dateDebut" in d else c.dateDebut
+        fin = _champ(d["dateFin"], "dateFin", "date") if "dateFin" in d else c.dateFin
+        if debut > c.dateFin:
+            c.dateFin = fin
+            c.dateDebut = debut
+        else:
+            c.dateDebut = debut
+            c.dateFin = fin
         if "statut" in d:
             c.changerStatut(d["statut"])
         conn.execute(
@@ -544,11 +548,15 @@ def supprimer_tache(tache_id: int):
 @api_bp.get("/rapports")
 def lister_rapports():
     with get_connection(_db()) as conn:
-        camps = {r["id"]: (r["nom"], r["budget"]) for r in conn.execute("SELECT id, nom, budget FROM campagnes")}
+        camps = {r["id"]: row_to_objet("campagne", r) for r in conn.execute("SELECT * FROM campagnes")}
         resultat = []
         for rr in conn.execute("SELECT * FROM rapports_performance ORDER BY date_rapport DESC, id DESC"):
-            nom_c, budget_c = camps.get(rr["campagne_id"], ("", "0.00"))
-            resultat.append({**row_to_objet("rapport", rr).to_dict(), "campagne_id": rr["campagne_id"], "campagne_nom": nom_c, "budget": budget_c})
+            camp = camps.get(rr["campagne_id"])
+            item = row_to_objet("rapport", rr, camp).to_dict()
+            item["campagne_id"] = rr["campagne_id"]
+            item["campagne_nom"] = camp.nom if camp else ""
+            item["budget"] = str(camp.budget) if camp else "0.00"
+            resultat.append(item)
         return jsonify(resultat), 200
 
 
@@ -561,11 +569,7 @@ def creer_rapport(campagne_id: int | None = None):
         rc = conn.execute("SELECT * FROM campagnes WHERE id = ?", (cid,)).fetchone()
         if not rc:
             return _err("Campagne introuvable.", 404)
-        campagne = Campagne(
-            rc["id"], rc["nom"], rc["objectif"], Decimal(rc["budget"]),
-            date.fromisoformat(rc["date_debut"]), date.fromisoformat(rc["date_fin"]),
-            rc["statut"], rc["demande_id"],
-        )
+        campagne = row_to_objet("campagne", rc)
         rapport = campagne.genererRapport(
             _champ(d.get("dateRapport"), "dateRapport", "date"),
             _champ(d.get("impressions"), "impressions", "int"),
